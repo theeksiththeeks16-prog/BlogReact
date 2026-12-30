@@ -1,4 +1,3 @@
-
 # Stage 1: Install production dependencies
 FROM node:22-alpine AS builder
 
@@ -15,15 +14,11 @@ WORKDIR /app
 
 ENV NODE_ENV=production
 
-# Copy production dependencies
-COPY --from=builder /app/node_modules ./node_modules
+# Update Alpine security packages
+USER root
+RUN apk update && apk upgrade --no-cache
 
-# Copy application source
-COPY --chown=node:node src ./src
-
-# Run as non-root user
-USER node
-
-EXPOSE 5000
-
-CMD ["node", "src/server.js"]
+# Remove npm tooling not required at runtime
+RUN rm -rf /usr/local/lib/node_modules/npm \
+    /usr/local/bin/npm \
+    /usr/local/bin/npx
